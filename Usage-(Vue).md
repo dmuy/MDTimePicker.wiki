@@ -1,4 +1,5 @@
 ## Script
+### Vue 2
 In your `app.js`
 ```javascript
 import Vue from 'vue'
@@ -11,8 +12,25 @@ Vue.use(vueTimePicker)
 Vue.use(vueTimePicker, { theme: 'dark', is24hour: true })
 ```
 
-### Nuxt
-In the `plugins` folder, create `mdtimepicker.js` and paste the script above (only use one line of `Vue.use()`)
+### Vue 3
+In your `app.js`
+```javascript
+import { createApp } from 'vue'
+import vueTimePicker from '@dmuy/timepicker/vue3-timepicker'
+
+const app = createApp({
+  /* root component options */
+})
+
+// default
+app.use(vueTimePicker)
+
+// Or add some global options
+app.use(vueTimePicker, { theme: 'dark', is24hour: true })
+```
+
+### Nuxt 2
+In the `plugins` folder, create `mdtimepicker.js` and paste the Vue 2 script above (only use one line of `Vue.use()`)
 
 In `nuxt.config.js`
 ```javascript
