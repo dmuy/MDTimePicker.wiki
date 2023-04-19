@@ -1,4 +1,4 @@
-## Script
+## Plugin
 ### Vue 2
 In your `app.js`
 ```javascript
@@ -29,7 +29,7 @@ app.use(vueTimePicker)
 app.use(vueTimePicker, { theme: 'dark', is24hour: true })
 ```
 
-### Nuxt 2
+### Nuxt
 In the `plugins` folder, create `mdtimepicker.js` and paste the Vue 2 script above (only use one line of `Vue.use()`)
 
 In `nuxt.config.js`
@@ -40,6 +40,20 @@ export default {
   ]
 }
 ```
+
+### Nuxt 3
+Create a plugin file `plugins/timepicker.client.js`.
+```javascript
+import vueTimePicker from '@dmuy/timepicker/vue3-timepicker'
+
+export default defineNuxtPlugin((nuxtApp) => {
+  // default
+  nuxtApp.vueApp.use(vueTimePicker)
+  // or add some global options
+  nextApp.vueApp.use(vueTimePicker, { theme: 'dark', is24hour: true })
+})
+```
+*Note: This method is not yet tested.*
 
 ## Markup
 
