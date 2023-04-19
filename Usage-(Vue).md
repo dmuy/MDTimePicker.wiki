@@ -42,7 +42,7 @@ export default {
 ```
 
 ### Nuxt 3
-Create a plugin file `plugins/timepicker.client.js`.
+Create a plugin file `plugins/mdtimepicker.client.js`.
 ```javascript
 import vueTimePicker from '@dmuy/timepicker/vue3-timepicker'
 
