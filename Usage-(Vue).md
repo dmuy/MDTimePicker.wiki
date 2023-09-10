@@ -50,7 +50,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   // default
   nuxtApp.vueApp.use(vueTimePicker)
   // or add some global options
-  nextApp.vueApp.use(vueTimePicker, { theme: 'dark', is24hour: true })
+  nuxtApp.vueApp.use(vueTimePicker, { theme: 'dark', is24hour: true })
 })
 ```
 *Note: This method is not yet tested.*
