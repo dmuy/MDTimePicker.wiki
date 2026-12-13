@@ -1,5 +1,3 @@
-# Usage (Vue)
-
 - [Install](#install)
 - [Vue 3](#vue-3)
 - [Vue 2](#vue-2)
