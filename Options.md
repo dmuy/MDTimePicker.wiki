@@ -1,5 +1,3 @@
-# Options
-
 - [Configurations](#configurations)
   - [Callback Functions](#callback-functions)
 - [Setting options](#setting-options)
