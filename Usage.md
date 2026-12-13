@@ -1,5 +1,3 @@
-# Usage
-
 - [Basic usage](#basic-usage)
 - [Min and Max](#min-and-max)
 - [Usable built-in methods](#usable-built-in-methods)
