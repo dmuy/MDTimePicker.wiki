@@ -1,85 +1,115 @@
-Calling `mdtimepicker()` will initialize the time picker. If `selectors` is not provided, the plugin will look for input elements with the class `mdtimepicker-input`.
-```javascript
-mdtimepicker(
-  [selectors],  // optional; input element selectors; input element; Array or NodeList of input elements
-  [config],     // optional; time picker configurations
-  [...params]   // optional; this is used when calling time picker built-in methods which requires parameters like 'setValue'
-)
-```
+# Options
+
+- [Configurations](#configurations)
+  - [Callback Functions](#callback-functions)
+- [Setting options](#setting-options)
+- [Formatting](#formatting)
 
 ## Configurations
-```javascript
-{
-  // format of the time value (data-time attribute)
-  timeFormat: 'hh:mm:ss.000',
-  // format of the input value
-  format: 'h:mm tt',
-  // theme of the timepicker
-  theme: 'blue',
-  // determines if display value has zero padding for hour value less than 10 (i.e. 05:30 PM); 24-hour format has padding by default
-  hourPadding: false,
-  // determines if clear button is visible
-  clearBtn: false,
-  // determines if the clock will use 24-hour format in the UI; format config will be forced to `hh:mm` if not specified
-  is24hour: false,
-  events: {
-    // Callback function on time selection
-    timeChanged: null,
-    // Callback function when time picker is initialized
-    ready: null,
-    // Callback function when time picker is shown
-    shown: null,
-    // Callback function when time picker is hidden
-    hidden: null
-  }
-}
-```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `timeFormat` | `string` | `'hh:mm:ss.000'` | Format of the time value stored in the input's `data-time` attribute. |
+| `format` | `string` | `'h:mm tt'` | Format of the value shown in the input. When `is24hour` is `true` and no `format` is given, it defaults to `'hh:mm'`. |
+| `theme` | `string` | `'blue'` | Theme of the picker. Built-in: `blue`, `red`, `green`, `teal`, `purple`, `indigo`. Override per input with `data-theme`. |
+| `darkMode` | `boolean \| 'auto'` | `false` | Uses the dark variant of the theme. `'auto'` follows the system setting (`prefers-color-scheme`) and switches live when it changes. Override per input with `data-dark-mode`. |
+| `hourPadding` | `boolean` | `false` | Zero-pads hour values below 10 in the display value (`h` token). 24-hour formats are always padded. |
+| `clearBtn` | `boolean` | `false` | Shows the **Clear** button. |
+| `is24hour` | `boolean` | `false` | Uses the 24-hour clock in the picker. |
+| `minTime` | `string \| null` | `undefined` | Minimum selectable time, written in `format`, or `'now'`. Override per input with `data-mintime`. |
+| `maxTime` | `string \| null` | `undefined` | Maximum selectable time, written in `format`, or `'now'`. Override per input with `data-maxtime`. |
+| `events` | `object` | see below | [Callback functions](#callback-functions). |
+
+### Data attributes
+
+These attributes on the input take precedence over the matching option:
+
+| Attribute | Overrides | Example |
+| --- | --- | --- |
+| `data-theme` | `theme` | `data-theme="teal"` |
+| `data-dark-mode` | `darkMode` | `data-dark-mode` or `="true"` turns it on, `="false"` turns it off, `="auto"` follows the system |
+| `data-mintime` | `minTime` | `data-mintime="9:00 AM"` |
+| `data-maxtime` | `maxTime` | `data-maxtime="5:00 PM"` |
+
+`min` and `max` values are read in `format`, so `"9:00 AM"` matches the default format `h:mm tt`, while a 24-hour picker takes `"09:00"`. See [Min and Max](https://github.com/dmuy/MDTimePicker/wiki/Usage#min-and-max).
 
 ### Callback functions
-```javascript
-events: {
-  /**
-   * Callback function on time selection
-   * Parameters: 
-   *    data         - Object contains the data of the selected time.
-   *      data.time  - Formatted time using `timeFormat`
-   *      data.value - Formatted time using `format`; The same with the input value
-   *    timepicker   - The time picker object instance
-   */
-  timeChanged(data, timepicker);
 
-  /**
-   * Callback function when time picker is initialized
-   * Parameter:
-   *     timepicker - The time picker object instance
-   */
-  ready(timepicker);
+Callbacks go under `events`. Inside each one, `this` and the last argument are the picker instance.
 
-  /**
-   * Callback function when time picker is shown
-   */
-  shown();
-  
-  /**
-   * Callback function when time picker is hidden
-   */
-  hidden();
-}
+| Callback | Arguments | Description |
+| --- | --- | --- |
+| `ready` | `(picker)` | Called once the picker is initialized. |
+| `timeChanged` | `(data, picker)` | Called when the time is changed with the **OK** or **Clear** button. |
+| `shown` | `(picker)` | Called after the picker is shown. |
+| `hidden` | `(picker)` | Called after the picker is hidden. |
+
+`data` passed to `timeChanged`:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `time` | `string \| null` | The value formatted with `timeFormat`. `null` when the value was cleared. |
+| `value` | `string` | The display value formatted with `format`. Empty when cleared. |
+
+```js
+mdtimepicker('#timepicker', {
+    events: {
+        ready(picker) { console.log('ready') },
+        timeChanged(data, picker) { console.log(data.time, data.value) },
+        shown(picker) { },
+        hidden(picker) { }
+    }
+})
 ```
+
+The same data is also available through the `timechanged` DOM event on the input. See [Event Handling](https://github.com/dmuy/MDTimePicker/wiki/Usage#event).
+
+## Setting options
+
+**Per call**: pass the options when you initialize:
+
+```js
+mdtimepicker('#timepicker', { is24hour: true, clearBtn: true })
+```
+
+Without a target, every input with the `mdtimepicker-input` class is initialized:
+
+```js
+mdtimepicker({ theme: 'teal' })
+```
+
+**Globally**: `mdtimepicker.defaults()` sets the defaults for every picker initialized *after* the call. Each call replaces the previously set defaults, and options passed to `mdtimepicker()` win over them.
+
+```js
+mdtimepicker.defaults({ theme: 'teal', clearBtn: true })
+
+mdtimepicker('#a')                  // teal, with Clear button
+mdtimepicker('#b', { theme: 'red' }) // red, with Clear button
+```
+
+**Per input**: use the [data attributes](#data-attributes) above.
 
 ## Formatting
 
-| Variable      | Code         | Output  |
-| ------------- |--------------|---------|
-| Hour          | `h`          | 12-hour format, no zero padding; you can add zero padding for hours less than 10 by setting the option `hourPadding` to `true`  |
-|               | `hh`         | 24-hour format |
-| Minute        | `mm`         | 30      |
-| AM/PM         | `t`          | am      |
-|               | `tt`         | AM      |
+`format` and `timeFormat` accept these tokens. Any other character is kept as it is.
 
-The default value of the `format` option is `h:mm tt`. You can specify the format you want by adding a parameter on initialization:
-```javascript
-//Initializes the time picker and uses the specified format (i.e. 23:30)
-mdtimepicker('#timepicker', { format: 'hh:mm' });
-```
-***Note: If `is24hour` configuration is set to `true`, `format` default will be `hh:mm`.***
+| Token | Output | Example |
+| --- | --- | --- |
+| `h` | Hour, 12-hour clock (1–12). Zero-padded when `hourPadding` is `true`. | `3`, `12` |
+| `hh` | Hour, 24-hour clock (00–23), always zero-padded. | `03`, `15` |
+| `mm` | Minutes (00–59). | `05` |
+| `ss` | Seconds. The picker has no seconds, so this is always `00`. | `00` |
+| `t` | Lowercase period. | `a`, `p`... see note |
+| `tt` | Uppercase period (`AM` / `PM`). | `PM` |
+
+> **Note:** `t` outputs the period in lowercase (`am` / `pm`), and `tt` outputs it uppercase (`AM` / `PM`). Using `hh` makes the format a 24-hour format, so `t` and `tt` output nothing.
+
+| Format | Result (3:05 PM) |
+| --- | --- |
+| `h:mm tt` (default) | `3:05 PM` |
+| `h:mm t` | `3:05 pm` |
+| `hh:mm tt` | `15:05` |
+| `hh:mm` | `15:05` |
+| `hh:mm:ss.000` (default `timeFormat`) | `15:05:00.000` |
+
+With `hourPadding: true`, `h:mm tt` gives `03:05 PM`.
